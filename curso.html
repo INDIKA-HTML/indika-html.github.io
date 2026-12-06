@@ -276,7 +276,7 @@ $("#forgot").onclick = async e => {
 
 /* ---------- curso ---------- */
 /* Endereço das funções de pagamento (Vercel) */
-const API = "https://indika-api.vercel.app/api/";
+const API = "https://indika-pagamentos.vercel.app/api/";
 async function api(nome, dados) {
   const t = await auth.currentUser.getIdToken();
   const r = await fetch(API + nome, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify(dados || {}) });
