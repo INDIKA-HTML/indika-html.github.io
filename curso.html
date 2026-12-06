@@ -94,6 +94,22 @@ input{font:inherit;color:inherit}
 .spin{width:18px;height:18px;border-radius:50%;border:2px solid rgba(0,0,0,.25);border-top-color:#03140a;animation:r .7s linear infinite}
 @keyframes r{to{transform:rotate(360deg)}}
 .loading{min-height:60vh;display:grid;place-items:center;color:var(--mute)}
+.sale{margin-top:16px;padding:24px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+.sale h2{font-size:22px;margin-bottom:6px}
+.sale .price{display:flex;align-items:baseline;gap:10px;margin:16px 0}
+.sale .price b{font-family:"Space Grotesk";font-size:40px;color:var(--neon)}
+.sale .price small{color:var(--mute)}
+.list{list-style:none;margin:14px 0 4px;display:grid;gap:8px}
+.list li{display:flex;gap:10px;font-size:14.5px;color:#dfe7e4}
+.list li:before{content:"✓";color:var(--neon);font-weight:700}
+.pix{text-align:center}
+.pix img{width:230px;height:230px;border-radius:14px;background:#fff;padding:10px;margin:14px auto;display:block}
+.pix .cc{display:flex;gap:8px;align-items:center;margin:12px 0;padding:6px 6px 6px 14px;border-radius:13px;background:var(--bg);border:1px dashed rgba(43,255,136,.4)}
+.pix .cc code{flex:1;min-width:0;color:var(--neon);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:ui-monospace,Menlo,monospace;text-align:left}
+.wait{display:flex;align-items:center;justify-content:center;gap:10px;color:#cfd8d5;font-size:14px;margin-top:10px}
+.wait .spin{border-color:rgba(43,255,136,.25);border-top-color:var(--neon)}
+.lockmod{opacity:.55}
+.lockmod .mh{cursor:default}
 @media(max-width:640px){.steps{grid-template-columns:1fr}}
 </style>
 </head>
@@ -107,17 +123,17 @@ input{font:inherit;color:inherit}
 
 <!-- ACESSO -->
 <section id="v-auth" class="auth hide"><div class="box">
-  <span class="badge">CURSO GRATUITO</span>
+  <span class="badge">CURSO · R$ 25</span>
   <div class="tabs"><button id="t-up" class="on">Criar acesso</button><button id="t-in">Já tenho conta</button></div>
   <form id="f-up">
-    <h1>Vídeos Virais com IA</h1><p class="s">Crie seu acesso grátis e aprenda a fazer vídeos de história animada em 3D com você como personagem principal.</p>
+    <h1>Vídeos Virais com IA</h1><p class="s">Crie sua conta e aprenda a fazer vídeos de história animada em 3D com você como personagem principal.</p>
     <div class="f"><label>Nome completo</label><input id="up-name" autocomplete="name" required></div>
     <div class="f"><label>E-mail</label><input id="up-email" type="email" autocomplete="email" required></div>
     <div class="f"><label>WhatsApp</label><input id="up-phone" inputmode="numeric" placeholder="(21) 99999-9999" required></div>
     <div class="f"><label>Senha</label><input id="up-pass" type="password" autocomplete="new-password" minlength="8" required><small>Mínimo 8 caracteres, com letras e números.</small></div>
     <label class="chk"><input type="checkbox" id="up-terms"><span>Autorizo o uso dos meus dados para acessar o curso e receber novidades da INDIKA (LGPD).</span></label>
     <div class="err" id="up-err"></div>
-    <button class="btn neon block" id="up-btn">Liberar meu curso</button>
+    <button class="btn neon block" id="up-btn">Criar conta e continuar</button>
   </form>
   <form id="f-in" class="hide">
     <h1>Bem-vindo de volta</h1><p class="s">Entre com a sua conta INDIKA para continuar o curso.</p>
@@ -132,13 +148,29 @@ input{font:inherit;color:inherit}
 <!-- CURSO -->
 <section id="v-app" class="hide"><div class="wrap main">
   <div class="hero">
-    <span class="badge" style="margin-bottom:6px">CURSO GRATUITO · 7 AULAS + BÔNUS</span>
+    <span class="badge" style="margin-bottom:6px">7 AULAS + BÔNUS</span>
     <h1 id="hi">Vídeos Virais com IA</h1>
     <p>Crie um vídeo de história animada em 3D, com você como personagem principal, pronto para postar e viralizar. Tudo pelo celular, usando o <b>MENSE.AI</b>, o app que junta chat, imagem e vídeo com IA num lugar só.</p>
-    <div class="prog"><div class="bar"><i id="pbar"></i></div><small id="ptxt">0 de 9 etapas concluídas</small></div>
+    <div class="prog hide" id="prog"><div class="bar"><i id="pbar"></i></div><small id="ptxt">0 de 9 etapas concluídas</small></div>
   </div>
 
-  <div class="app">
+  <div class="sale" id="sale">
+    <h2>Libere o curso completo</h2>
+    <p style="color:var(--mute);line-height:1.5">Pagamento único por Pix. O acesso é liberado na hora, assim que o Pix é confirmado.</p>
+    <ul class="list"><li>7 aulas passo a passo pelo celular</li><li>Prompts prontos para copiar e colar</li><li>Roteiro, personagem, cenas, fala e montagem</li><li>Acesso pela sua conta INDIKA</li></ul>
+    <div class="price"><b>R$ 25</b><small>pagamento único</small></div>
+    <button class="btn neon block" id="pay">Pagar com Pix · R$ 25</button>
+    <div class="err" id="pay-err" style="margin-top:10px"></div>
+  </div>
+  <div class="sale pix hide" id="pixbox">
+    <h2>Pague com Pix</h2>
+    <p style="color:var(--mute);font-size:14px">Abra o app do seu banco, escolha Pix e leia o QR Code ou use o copia e cola.</p>
+    <img id="qrimg" alt="QR Code do Pix">
+    <div class="cc"><code id="qrcode"></code><button class="btn neon sm" id="qrcopy">Copiar</button></div>
+    <div class="wait"><span class="spin"></span><span>Aguardando o pagamento… o curso abre sozinho aqui.</span></div>
+    <p class="note" id="qrexp"></p>
+  </div>
+  <div class="app hide" id="appbox">
     <div class="t"><h3>Abra o MENSE.AI</h3><p id="mense-txt">Todas as aulas usam o MENSE.AI. O cadastro libera créditos grátis para você criar seus primeiros vídeos.</p></div>
     <a class="btn neon" id="mense-btn" target="_blank" rel="noopener">Abrir o MENSE.AI</a>
   </div>
@@ -164,119 +196,12 @@ input{font:inherit;color:inherit}
 
 <div class="toast" id="toast"></div>
 
-<template id="course">
-<div data-t="Boas-vindas" data-s="O que você vai aprender">
-  <p>Em 7 aulas você vai criar um vídeo de história animada em 3D, com você como personagem principal, pronto para postar.</p>
-  <h4>O que você vai aprender</h4>
-  <ul><li>Montar uma história curta que prende do primeiro ao último segundo</li><li>Transformar a sua foto em personagem 3D</li><li>Gerar cenas com os mesmos personagens do começo ao fim</li><li>Dar movimento e fala às cenas</li><li>Montar, legendar e postar o vídeo</li><li>Usar o "Comenta" para ganhar seguidores e clientes</li></ul>
-  <h4>O que você precisa ter</h4>
-  <ul><li>Celular com internet</li><li>Conta no MENSE.AI (o cadastro libera créditos grátis)</li><li>App CapCut instalado (grátis)</li><li>Uma foto sua de frente, com boa luz, sem óculos e sem filtro</li></ul>
-</div>
-
-<div data-t="Aula 1 – A fórmula da história viral" data-s="As 4 partes de todo vídeo que viraliza">
-  <p>Todo vídeo desse tipo segue a mesma fórmula de 4 partes, em 30 a 50 segundos. Quem assiste se identifica com quem foi humilhado e fica até o fim para ver a virada.</p>
-  <ol>
-    <li><b>Humilhação (0 a 15 s):</b> o personagem perde algo importante por ser desacreditado. Exemplo: a noiva desiste do casamento porque ele "tem cinquenta centavos no banco".</li>
-    <li><b>Virada (15 a 25 s):</b> um texto como "5 ANOS DEPOIS" e cenas rápidas de trabalho, esforço e sucesso.</li>
-    <li><b>Final feliz (25 a 45 s):</b> quem desacreditou volta arrependido e o personagem responde com tranquilidade.</li>
-    <li><b>Chamada para ação (últimos 3 s):</b> o personagem olha para a câmera e fala "Comenta TESTE e aprenda".</li>
-  </ol>
-  <h4>Regras que fazem a diferença</h4>
-  <ul><li>Cenas de 1 a 2 segundos: corte rápido segura a atenção</li><li>Falas curtas, de no máximo uma frase por cena</li><li>Emoção forte no rosto (choque, choro, sorriso) em close</li><li>A primeira frase do vídeo precisa ser um grito ou uma polêmica</li></ul>
-  <div class="tip"><b>Exercício:</b> escolha a sua história. Pode ser casamento, emprego, família ou amigos que duvidaram de você.</div>
-</div>
-
-<div data-t="Aula 2 – O roteiro com o chat do MENSE.AI" data-s="O roteiro inteiro pronto em minutos">
-  <p>O chat do MENSE.AI escreve o roteiro inteiro para você, já dividido em cenas, com falas e prompts prontos para as próximas aulas.</p>
-  <ol><li>Abra o MENSE.AI e entre no <b>Chat</b></li><li>Copie o prompt abaixo, troque o que está entre colchetes e envie</li><li>Leia o roteiro e peça ajustes no mesmo chat, como "deixa o final mais emocionante"</li></ol>
-  <pre class="code">Crie um roteiro de vídeo curto para Reels/TikTok, de 40 segundos, em animação 3D estilo cinema. A história: [descreva sua história, ex.: minha noiva me largou no altar porque eu não tinha dinheiro, 5 anos depois eu venci com minha família].
-
-Siga a fórmula: humilhação, "5 ANOS DEPOIS", sucesso, a pessoa volta arrependida, resposta tranquila, e no final eu falo "Comenta TESTE e aprenda".
-
-Divida em 20 a 28 cenas de 1 a 2 segundos. Para cada cena me dê:
-1. Quais personagens aparecem
-2. Um prompt de IMAGEM bem detalhado (cenário, roupas, expressão, enquadramento, luz), em formato vertical 9:16, sem citar marcas ou estúdios
-3. Um prompt de ANIMAÇÃO curto (o que se mexe)
-4. A fala, se tiver, com quem fala e o tom de voz
-5. A duração em segundos</pre>
-  <div class="tip"><b>Dica:</b> guarde esse roteiro aberto. Você vai copiar os prompts dele nas Aulas 4 e 5.</div>
-</div>
-
-<div data-t="Aula 3 – Sua foto vira personagem 3D" data-s="Crie os atores do seu vídeo">
-  <p>Antes de qualquer cena, crie todos os personagens. Cada cena vai usar essas imagens como referência para os rostos não mudarem.</p>
-  <ol><li>No MENSE.AI, abra <b>Imagem</b></li><li>Anexe a sua foto e envie o prompt abaixo</li><li>Gere 2 ou 3 vezes e salve a mais parecida com você</li><li>Repita para cada roupa que você vai usar (ex.: smoking no casamento, terno no final)</li></ol>
-  <pre class="code">Transforme essa pessoa em personagem de desenho animado 3D estilo filme de cinema, olhos grandes e expressivos, corpo inteiro, mantendo o rosto, o cabelo e os traços bem parecidos com a foto. Usando [roupa]. Fundo neutro claro, iluminação suave de cinema, imagem vertical.</pre>
-  <p><b>Personagens sem foto</b> (noiva, amigo, ex): descreva no prompt o cabelo, a cor dos olhos, a idade aproximada e a roupa, e salve o resultado.</p>
-  <h4>Erros comuns</h4>
-  <ul><li>Foto escura ou de lado: o rosto sai diferente</li><li>Citar nomes de estúdios ou marcas de animação: a IA bloqueia o pedido</li><li>Pular esta etapa: cada cena sai com um rosto diferente</li></ul>
-</div>
-
-<div data-t="Aula 4 – Gerando as cenas paradas" data-s="Cenário, personagens e emoção certos">
-  <p>Cada cena começa como uma imagem parada. É nela que você acerta tudo antes de gastar créditos de vídeo.</p>
-  <ol><li>No MENSE.AI, abra <b>Imagem</b> e comece uma conversa nova para cada cena</li><li>Anexe os personagens que aparecem na cena</li><li>Comece o prompt com "Mesmos personagens das imagens" e cole o prompt de imagem do roteiro</li><li>Confira e salve como "cena 1", "cena 2" e assim por diante</li></ol>
-  <h4>Como deixar a imagem em pé (vertical)</h4>
-  <p>A IA costuma seguir o formato da imagem anexada. Se a cena sair deitada, anexe junto uma imagem branca em pé (1080 × 1920) e escreva: "Use essa imagem branca só como formato, preenchendo toda a imagem".</p>
-  <h4>Como evitar bloqueios</h4>
-  <ul><li>Não cite estúdios, filmes ou marcas: use "desenho animado 3D estilo cinema"</li><li>Evite palavras como "jovem" e descrições do corpo; descreva roupa, cenário e emoção</li><li>Se bloquear, simplifique o prompt e tente de novo</li></ul>
-  <div class="tip"><b>O segredo de um prompt rico:</b> diga o enquadramento (close, plano aberto, de costas), o cenário com detalhes, a roupa, a expressão e a luz. Prompt vago gera cena sem sentido.</div>
-</div>
-
-<div data-t="Aula 5 – Movimento e fala" data-s="Cada imagem vira um vídeo">
-  <p>Agora cada imagem vira um vídeo curto. Você envia uma imagem por vez e descreve só o que se mexe nela.</p>
-  <ol><li>No MENSE.AI, abra <b>Vídeo</b> e escolha "imagem para vídeo"</li><li>Envie a imagem da cena (uma só: os personagens já estão nela)</li><li>Cole o prompt de animação do roteiro</li><li>Escolha 5 segundos e gere. O corte para 1 ou 2 segundos é feito depois, no CapCut.</li></ol>
-  <p><b>Cena com fala:</b> coloque a fala dentro do prompt, dizendo quem fala, o tom e o idioma.</p>
-  <pre class="code">A noiva chora, uma lágrima escorre, ela balança a cabeça e diz com voz feminina embargada, em português do Brasil: "Eu não consigo."</pre>
-  <p><b>Cena sem fala:</b> termine o prompt com "Sem fala, apenas som ambiente", para a IA não inventar voz.</p>
-  <h4>Regras para dar certo</h4>
-  <ul><li>Quem fala precisa aparecer na imagem</li><li>Uma pessoa falando por cena funciona melhor do que duas</li><li>Movimentos simples (piscar, virar o rosto, sorrir, apontar) saem mais naturais</li><li>Gere uma cena, confira e só então passe para a próxima</li></ul>
-  <div class="tip"><b>Para economizar créditos:</b> cenas de transição, como um calendário virando, podem ficar como imagem parada com zoom lento no CapCut.</div>
-</div>
-
-<div data-t="Aula 6 – Montagem no CapCut" data-s="Cortes, legenda, música e texto final">
-  <p>No CapCut você junta as cenas, corta no tempo certo e coloca legenda e música. Um vídeo de 28 cenas leva de 30 a 40 minutos para montar.</p>
-  <ol>
-    <li>Abra o CapCut, toque em <b>Novo projeto</b> e selecione os vídeos na ordem</li>
-    <li>Corte cada cena no tempo do roteiro: cena com fala termina logo depois da última palavra, cena sem fala fica com 1 segundo</li>
-    <li>Toque em <b>Legendas → Legendas automáticas</b> e escolha português</li>
-    <li>Revise a legenda: a IA erra nomes e gírias</li>
-    <li>Em <b>Áudio</b>, escolha uma música dramática com volume baixo, para não cobrir as falas</li>
-    <li>Na virada, adicione o texto <b>5 ANOS DEPOIS</b> no centro da tela</li>
-    <li>No fim, adicione <b>Comenta TESTE</b> em amarelo, no topo</li>
-    <li>Exporte em 1080p e 30 fps</li>
-  </ol>
-  <div class="tip"><b>Dica:</b> troque a música na virada, da triste para a de vitória. Isso aumenta a emoção e faz a pessoa assistir até o fim.</div>
-</div>
-
-<div data-t="Aula 7 – Postagem e o &quot;Comenta&quot;" data-s="Mais alcance e contatos no direct">
-  <p>O "Comenta TESTE" faz o vídeo chegar a mais pessoas e transforma quem assiste em contato no seu direct.</p>
-  <h4>Como postar</h4>
-  <ul><li>Poste no Reels e no TikTok no mesmo dia</li><li>Na legenda, repita a chamada: "Comenta TESTE que eu te mando como fazer"</li><li>Use 3 a 5 hashtags do assunto, como #ia #inteligenciaartificial #videocomia</li><li>Responda os primeiros comentários na primeira hora</li></ul>
-  <h4>Como montar a resposta automática</h4>
-  <ol><li>Conecte o seu Instagram profissional a uma ferramenta de automação de direct (o ManyChat tem plano grátis)</li><li>Crie uma regra: quando alguém comentar a palavra-chave no post, envia uma mensagem no direct</li><li>Na mensagem, coloque o link do seu conteúdo e uma pergunta para continuar a conversa</li></ol>
-  <div class="tip"><b>Exercício final:</b> poste o seu primeiro vídeo, escolha a sua palavra-chave e configure a resposta automática.</div>
-</div>
-
-<div data-t="Bônus – Prompts prontos" data-s="Modelos para copiar e colar">
-  <p>Troque o que está entre colchetes e use direto no MENSE.AI.</p>
-  <h4>Personagem a partir da foto (Imagem)</h4>
-  <pre class="code">Transforme essa pessoa em personagem de desenho animado 3D estilo filme de cinema, olhos grandes e expressivos, corpo inteiro, mantendo o rosto bem parecido com a foto. Usando [roupa]. Fundo neutro claro, iluminação suave de cinema, imagem vertical.</pre>
-  <h4>Personagem sem foto (Imagem)</h4>
-  <pre class="code">Personagem de desenho animado 3D estilo cinema, corpo inteiro: [cabelo, cor dos olhos, idade aproximada, expressão], usando [roupa]. Fundo neutro claro, iluminação suave de cinema, imagem vertical.</pre>
-  <h4>Cena (Imagem)</h4>
-  <pre class="code">Mesmos personagens das imagens, desenho animado 3D estilo cinema, olhos grandes expressivos, iluminação cinematográfica, imagem vertical. [Enquadramento: close / plano médio / plano aberto / de costas]. [O que acontece na cena]. [Cenário com detalhes]. [Expressão no rosto]. [Luz: entardecer, noite com luzinhas, luz lilás].</pre>
-  <h4>Cena com fala (Vídeo)</h4>
-  <pre class="code">[Personagem] [ação], e diz com voz [masculina/feminina] [tom: calma, chorosa, brava], em português do Brasil: "[fala]"</pre>
-  <h4>Cena sem fala (Vídeo)</h4>
-  <pre class="code">[O que se mexe], [movimento da câmera: parada / se aproximando devagar]. Sem fala, apenas som ambiente.</pre>
-  <h4>Ideias de histórias que viralizam</h4>
-  <ul><li>Largado no altar por não ter dinheiro, volta 5 anos depois bem-sucedido</li><li>Demitido pelo chefe que riu dele, vira dono da empresa concorrente</li><li>A família não acreditou no sonho, ele leva todos para uma casa nova</li><li>Os amigos zoaram o negócio dele, depois pedem emprego</li></ul>
-</div>
-</template>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCvaQznMC35Zbo2iJSSYDfYVP6BELNGjhQ",
@@ -351,25 +276,29 @@ $("#forgot").onclick = async e => {
 };
 
 /* ---------- curso ---------- */
+const fns = getFunctions(app, "southamerica-east1");
+const fnCurso = httpsCallable(fns, "curso"), fnPix = httpsCallable(fns, "criarPixCurso");
 const KEY = u => "indika_curso_" + u.uid;
 const load = u => { try { return JSON.parse(localStorage.getItem(KEY(u)) || "[]"); } catch (_) { return []; } };
 const save = (u, v) => { try { localStorage.setItem(KEY(u), JSON.stringify(v)); } catch (_) { } };
 
-function buildCourse(user) {
-  const src = $("#course").content.cloneNode(true);
-  const parts = [...src.children];
+function listLocked(aulas) {
+  $("#mods").innerHTML = aulas.map((a, i) => `<div class="mod lockmod"><div class="mh"><span class="n">🔒</span><span class="t"><b></b><small></small></span></div></div>`).join("");
+  [...$("#mods").children].forEach((m, i) => { m.querySelector("b").textContent = aulas[i].t; m.querySelector("small").textContent = aulas[i].s; });
+}
+function buildCourse(user, aulas) {
   const done = new Set(load(user));
   const host = $("#mods"); host.innerHTML = "";
-  parts.forEach((p, i) => {
+  aulas.forEach((p, i) => {
     const m = document.createElement("div"); m.className = "mod" + (done.has(i) ? " done" : "");
-    m.innerHTML = `<button class="mh"><span class="n">${done.has(i) ? "✓" : i === 0 ? "★" : i === parts.length - 1 ? "+" : i}</span><span class="t"><b></b><small></small></span><svg class="ar" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button><div class="mb"></div>`;
-    m.querySelector(".t b").textContent = p.dataset.t; m.querySelector(".t small").textContent = p.dataset.s;
-    const body = m.querySelector(".mb"); while (p.firstChild) body.appendChild(p.firstChild);
-    body.querySelectorAll(".code").forEach(c => { const bt = document.createElement("button"); bt.textContent = "Copiar"; bt.onclick = async () => { const txt = c.firstChild.textContent; try { await navigator.clipboard.writeText(txt); toast("Prompt copiado!"); } catch (_) { toast("Segure o texto para copiar."); } }; c.appendChild(bt); });
+    m.innerHTML = `<button class="mh"><span class="n">${done.has(i) ? "✓" : i === 0 ? "★" : i === aulas.length - 1 ? "+" : i}</span><span class="t"><b></b><small></small></span><svg class="ar" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button><div class="mb"></div>`;
+    m.querySelector(".t b").textContent = p.t; m.querySelector(".t small").textContent = p.s;
+    const body = m.querySelector(".mb"); body.innerHTML = p.html;
+    body.querySelectorAll(".code").forEach(c => { const txt = c.textContent; const bt = document.createElement("button"); bt.textContent = "Copiar"; bt.onclick = async () => { try { await navigator.clipboard.writeText(txt); toast("Prompt copiado!"); } catch (_) { toast("Segure o texto para copiar."); } }; c.appendChild(bt); });
     const db2 = document.createElement("button"); db2.className = "btn " + (done.has(i) ? "ghost" : "neon") + " donebtn";
-    db2.textContent = done.has(i) ? "Concluída ✓" : (i === parts.length - 1 ? "Concluir o curso" : "Marcar como concluída");
+    db2.textContent = done.has(i) ? "Concluída ✓" : (i === aulas.length - 1 ? "Concluir o curso" : "Marcar como concluída");
     db2.onclick = () => {
-      done.add(i); save(user, [...done]); m.classList.add("done"); m.querySelector(".n").textContent = "✓"; db2.className = "btn ghost donebtn"; db2.textContent = "Concluída ✓"; progress(done.size, parts.length);
+      done.add(i); save(user, [...done]); m.classList.add("done"); m.querySelector(".n").textContent = "✓"; db2.className = "btn ghost donebtn"; db2.textContent = "Concluída ✓"; progress(done.size, aulas.length);
       m.classList.remove("open"); const nx = host.children[i + 1];
       if (nx) { nx.classList.add("open"); nx.scrollIntoView({ behavior: "smooth", block: "start" }); }
       else { $("#ganhar").scrollIntoView({ behavior: "smooth" }); toast("Parabéns, curso concluído! 🎉"); }
@@ -380,25 +309,63 @@ function buildCourse(user) {
   });
   const first = [...host.children].findIndex((_, i) => !done.has(i));
   if (first >= 0) host.children[first].classList.add("open");
-  progress(done.size, parts.length);
+  progress(done.size, aulas.length);
 }
 function progress(n, t) { $("#pbar").style.width = Math.round(n / t * 100) + "%"; $("#ptxt").textContent = `${n} de ${t} etapas concluídas`; }
+
+function unlock(user, aulas) {
+  stopPoll(); ["#sale", "#pixbox"].forEach(i => $(i).classList.add("hide"));
+  ["#appbox", "#prog"].forEach(i => $(i).classList.remove("hide"));
+  buildCourse(user, aulas);
+}
+
+/* ---------- pagamento Pix ---------- */
+let poll = null, payId = null, expTimer = null;
+function stopPoll() { clearInterval(poll); poll = null; clearInterval(expTimer); }
+$("#pay").onclick = async () => {
+  const b = $("#pay"); busy(b, true); $("#pay-err").textContent = "";
+  try {
+    const r = (await fnPix({ nome: meName })).data;
+    if (r.liberado) { const c = (await fnCurso({})).data; if (c.liberado) return unlock(auth.currentUser, c.aulas); }
+    payId = r.id;
+    $("#qrimg").src = "data:image/png;base64," + r.qrImg; $("#qrcode").textContent = r.qr;
+    $("#qrcopy").onclick = async () => { try { await navigator.clipboard.writeText(r.qr); toast("Código Pix copiado!"); } catch (_) { toast("Segure o código para copiar."); } };
+    $("#sale").classList.add("hide"); $("#pixbox").classList.remove("hide"); $("#pixbox").scrollIntoView({ behavior: "smooth", block: "start" });
+    const tick = () => { const ms = r.expiraEm - Date.now(); if (ms <= 0) { stopPoll(); $("#pixbox").classList.add("hide"); $("#sale").classList.remove("hide"); $("#pay-err").textContent = "O Pix expirou. Toque em pagar para gerar um novo."; return; } const m = Math.floor(ms / 60000), s2 = Math.floor(ms % 60000 / 1000); $("#qrexp").textContent = `Este Pix vale por mais ${m}:${String(s2).padStart(2, "0")} minutos.`; };
+    tick(); clearInterval(expTimer); expTimer = setInterval(tick, 1000);
+    clearInterval(poll); poll = setInterval(check, 5000);
+  } catch (e) { console.error(e); $("#pay-err").textContent = "Não foi possível gerar o Pix agora. Tente de novo em instantes."; }
+  busy(b, false, "Pagar com Pix · R$ 25");
+};
+let checking = false;
+async function check() {
+  if (checking || !payId) return; checking = true;
+  try { const c = (await fnCurso({ pagamento: payId })).data; if (c.liberado) { unlock(auth.currentUser, c.aulas); toast("Pagamento confirmado! Bons estudos 🎉"); $("#hi").scrollIntoView({ behavior: "smooth" }); } } catch (e) { }
+  checking = false;
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && poll) check(); });
 
 if (MENSE_URL) { $("#mense-btn").href = MENSE_URL; }
 else { $("#mense-btn").textContent = "Em breve"; $("#mense-btn").classList.replace("neon", "ghost"); $("#mense-btn").removeAttribute("target"); $("#mense-btn").onclick = e => { e.preventDefault(); toast("O MENSE.AI está chegando! Avisaremos você por aqui."); }; }
 $("#buy").href = CHECKOUT;
 
 /* ---------- roteamento ---------- */
-let built = false;
+let meName = "";
 async function route(user) {
+  stopPoll(); payId = null;
   $("#topR").innerHTML = user ? `<button class="btn ghost sm" id="logout">Sair</button>` : `<a href="./" class="btn ghost sm">Conhecer a INDIKA</a>`;
-  if (user) $("#logout").onclick = () => { built = false; signOut(auth); };
+  if (user) $("#logout").onclick = () => signOut(auth);
   if (!user) return show("v-auth");
   show("v-load");
   let me = null;
   try { me = await ensureProfile(user, pendingExtra); } catch (e) { console.error(e); }
-  if (me?.name) $("#hi").textContent = "Olá, " + me.name.split(" ")[0] + "! Bora criar seu vídeo viral";
-  if (!built) { buildCourse(user); built = true; }
+  meName = me?.name || "";
+  if (meName) $("#hi").textContent = "Olá, " + meName.split(" ")[0] + "! Bora criar seu vídeo viral";
+  try {
+    const c = (await fnCurso({})).data;
+    if (c.liberado) unlock(user, c.aulas);
+    else { ["#appbox", "#prog", "#pixbox"].forEach(i => $(i).classList.add("hide")); $("#sale").classList.remove("hide"); listLocked(c.aulas); }
+  } catch (e) { console.error(e); toast("Não foi possível carregar o curso. Tente de novo."); }
   show("v-app");
 }
 onAuthStateChanged(auth, route);
