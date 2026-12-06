@@ -110,6 +110,15 @@ input{font:inherit;color:inherit}
 .wait .spin{border-color:rgba(43,255,136,.25);border-top-color:var(--neon)}
 .lockmod{opacity:.55}
 .lockmod .mh{cursor:default}
+.intro{min-height:calc(100vh - 64px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 18px 40px;text-align:center}
+.intro h1{font-size:clamp(24px,5vw,32px);margin-bottom:6px}
+.intro p{color:var(--mute);margin-bottom:16px}
+.vwrap{position:relative;width:100%;max-width:380px;aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#000;border:1px solid rgba(43,255,136,.3);box-shadow:0 0 40px rgba(43,255,136,.12)}
+.vwrap video{width:100%;height:100%;object-fit:cover;display:block}
+.vwrap .snd{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(0,0,0,.65);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:9px 16px;font-size:13.5px;font-weight:600;white-space:nowrap}
+.vwrap .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px;padding:20px}
+#intro-cta{margin-top:18px;width:100%;max-width:380px;animation:pop .45s ease}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
 @media(max-width:640px){.steps{grid-template-columns:1fr}}
 </style>
 </head>
@@ -120,6 +129,18 @@ input{font:inherit;color:inherit}
 </div></header>
 
 <div id="v-load" class="loading">Carregando…</div>
+
+<!-- VÍDEO DE ENTRADA -->
+<section id="v-intro" class="intro hide">
+  <h1>Vídeos Virais com IA</h1>
+  <p>Assista: em poucos segundos você entende como funciona.</p>
+  <div class="vwrap">
+    <video id="intro-video" src="curso-video.mp4" playsinline autoplay muted preload="auto"></video>
+    <div class="ph hide" id="intro-ph">O vídeo de apresentação vai aparecer aqui.</div>
+    <button class="snd" id="intro-snd">🔊 Toque para ativar o som</button>
+  </div>
+  <button class="btn neon hide" id="intro-cta">Quero o curso · R$ 25</button>
+</section>
 
 <!-- ACESSO -->
 <section id="v-auth" class="auth hide"><div class="box">
@@ -220,7 +241,7 @@ const db = getFirestore(app);
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 let tt; const toast = m => { $("#toast").textContent = m; $("#toast").classList.add("on"); clearTimeout(tt); tt = setTimeout(() => $("#toast").classList.remove("on"), 2600); };
-function show(id) { ["v-load", "v-auth", "v-app"].forEach(v => $("#" + v).classList.toggle("hide", v !== id)); }
+function show(id) { ["v-load", "v-intro", "v-auth", "v-app"].forEach(v => $("#" + v).classList.toggle("hide", v !== id)); }
 function busy(b, on, label) { b.disabled = on; b.innerHTML = on ? '<span class="spin"></span>' : label; }
 const errMsg = e => ({ "auth/email-already-in-use": "Este e-mail já tem conta INDIKA. Use a aba 'Já tenho conta'.", "auth/invalid-email": "E-mail inválido.", "auth/weak-password": "Senha fraca: use pelo menos 8 caracteres.", "auth/invalid-credential": "E-mail ou senha incorretos.", "auth/wrong-password": "E-mail ou senha incorretos.", "auth/user-not-found": "E-mail ou senha incorretos.", "auth/too-many-requests": "Muitas tentativas. Aguarde alguns minutos." }[e.code] || "Não foi possível concluir. Tente de novo.");
 
@@ -355,13 +376,27 @@ if (MENSE_URL) { $("#mense-btn").href = MENSE_URL; }
 else { $("#mense-btn").textContent = "Em breve"; $("#mense-btn").classList.replace("neon", "ghost"); $("#mense-btn").removeAttribute("target"); $("#mense-btn").onclick = e => { e.preventDefault(); toast("O MENSE.AI está chegando! Avisaremos você por aqui."); }; }
 $("#buy").href = CHECKOUT;
 
+/* ---------- vídeo de entrada ---------- */
+const CTA_SEGUNDOS = 12; // o botão aparece depois desse tempo de vídeo
+const vid = $("#intro-video");
+let ctaOn = false, introTimer = null;
+function showCta() { if (ctaOn) return; ctaOn = true; $("#intro-cta").classList.remove("hide"); clearInterval(introTimer); }
+vid.addEventListener("timeupdate", () => { if (vid.currentTime >= CTA_SEGUNDOS) showCta(); });
+vid.addEventListener("ended", showCta);
+vid.addEventListener("error", () => { $("#intro-ph").classList.remove("hide"); $("#intro-snd").classList.add("hide"); introTimer = setTimeout(showCta, 3000); });
+$("#intro-snd").onclick = () => { vid.muted = false; vid.currentTime = 0; vid.play().catch(() => { }); $("#intro-snd").classList.add("hide"); };
+vid.addEventListener("click", () => { if (vid.paused) vid.play().catch(() => { }); });
+$("#intro-cta").onclick = () => { vid.pause(); authTab(true); show("v-auth"); };
+function startIntro() { show("v-intro"); vid.play().catch(() => { }); setTimeout(() => { if (vid.readyState === 0 && !ctaOn) { $("#intro-ph").classList.remove("hide"); showCta(); } }, 8000); }
+
 /* ---------- roteamento ---------- */
 let meName = "";
 async function route(user) {
   stopPoll(); payId = null;
-  $("#topR").innerHTML = user ? `<button class="btn ghost sm" id="logout">Sair</button>` : `<a href="./" class="btn ghost sm">Conhecer a INDIKA</a>`;
+  $("#topR").innerHTML = user ? `<button class="btn ghost sm" id="logout">Sair</button>` : `<button class="btn ghost sm" id="login-top">Já comprei · Entrar</button>`;
   if (user) $("#logout").onclick = () => signOut(auth);
-  if (!user) return show("v-auth");
+  else $("#login-top").onclick = () => { vid.pause(); authTab(false); show("v-auth"); };
+  if (!user) return location.hash === "#entrar" ? show("v-auth") : startIntro();
   show("v-load");
   let me = null;
   try { me = await ensureProfile(user, pendingExtra); } catch (e) { console.error(e); }
