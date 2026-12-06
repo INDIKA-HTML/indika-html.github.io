@@ -377,7 +377,7 @@ else { $("#mense-btn").textContent = "Em breve"; $("#mense-btn").classList.repla
 $("#buy").href = CHECKOUT;
 
 /* ---------- vídeo de entrada ---------- */
-const CTA_SEGUNDOS = 12; // o botão aparece depois desse tempo de vídeo
+const CTA_SEGUNDOS = 10; // o botão aparece depois desse tempo de vídeo
 const vid = $("#intro-video");
 let ctaOn = false, introTimer = null;
 function showCta() { if (ctaOn) return; ctaOn = true; $("#intro-cta").classList.remove("hide"); clearInterval(introTimer); }
